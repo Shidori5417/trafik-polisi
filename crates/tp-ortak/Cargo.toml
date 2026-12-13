@@ -1,0 +1,17 @@
+[package]
+name = "tp-ortak"
+description = "eBPF ve kullanıcı alanı arasında paylaşılan düzen ve saf EDT zamanlama mantığı"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# Yalnızca Linux hedefinde açılır: aya::Pod uygulamaları ve serde.
+serde = ["dep:serde"]
+user = ["serde", "dep:aya"]
+
+[dependencies]
+aya = { workspace = true, optional = true }
+serde = { version = "1", default-features = false, features = ["derive"], optional = true }

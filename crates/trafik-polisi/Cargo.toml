@@ -1,0 +1,39 @@
+[package]
+name = "trafik-polisi"
+description = "Linux için süreç bazlı egress bant genişliği sınırlayıcı (cgroup v2 + eBPF EDT + fq)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "trafik-polisi"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+log = "0.4"
+env_logger = "0.11"
+ratatui = "0.30"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+tp-ortak = { workspace = true, features = ["serde"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+signal-hook = "0.3"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+aya.workspace = true
+btfparse = "1.3"
+tp-ortak = { workspace = true, features = ["user"] }
+
+[build-dependencies]
+aya-build = "0.2"
+
+[dev-dependencies]
+tempfile = "3"

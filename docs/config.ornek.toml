@@ -1,0 +1,29 @@
+# trafik-polisi örnek yapılandırması  ->  /etc/trafik-polisi/config.toml
+# Hız yazımı: "2mbit", "500kbit", "1.5mbps" (bit/sn) | "100KB/s", "2MB/s" (bayt/sn)
+#             | "64KiB/s" | 250000 (birimsiz = bayt/sn). Alt sınır 1 KB/s.
+# Tüm limitler EGRESS (yükleme/gönderim) yönündedir; gelen trafik sınırlanmaz.
+
+[genel]
+# Yönetilen cgroup'ların kökü; daemon kapanırken tamamen silinir.
+cgroup_kok = "/sys/fs/cgroup/trafik-polisi"
+yoklama_ms = 1000
+# "otomatik" = varsayılan rotası olan arayüzler, ya da ["eth0", "wlan0"]
+arayuzler = ["otomatik"]
+# Öncelikli süreç kapandıktan sonra limit 5 sn daha sürer (titreşimi önler).
+oncelik_cikis_gecikmesi_sn = 5
+# Eşleşen sürecin alt süreçleri de (ör. steamwebhelper) aynı sınıfa alınır.
+alt_surecler = true
+
+# Sabit limit: süreç çalıştığı sürece uygulanır.
+[[limit]]
+ad = "torrent"
+comm = ["qbittorrent", "transmission-gtk", "deluge*"]
+hiz = "5mbit"
+
+# Öncelik kuralı: Discord veya bir oyun açıkken Steam / pacman / torrent kısılır,
+# kapandıktan 5 sn sonra limit kalkar.
+[[oncelik]]
+ad = "oyun-modu"
+comm = ["Discord", "steam_app_*", "gamescope"]   # öncelikli (korunan) süreçler
+hedef = ["steam", "steamwebhelper", "pacman", "qbittorrent", "yay", "paru"]
+hiz = "1mbit"

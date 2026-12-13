@@ -1,0 +1,17 @@
+[package]
+name = "tp-ebpf-egress"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "tp-ebpf-egress"
+path = "src/main.rs"
+test = false
+bench = false
+
+[target.'cfg(target_arch = "bpf")'.dependencies]
+aya-ebpf = "0.3"
+tp-ortak.workspace = true
