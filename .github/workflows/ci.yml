@@ -17,7 +17,7 @@ jobs:
       - name: Rust (stable) ve nightly (eBPF için)
         run: |
           rustup toolchain install stable --profile minimal -c rustfmt -c clippy
-          rustup toolchain install nightly --profile minimal -c rust-src
+          rustup toolchain install nightly --profile minimal -c rust-src -c clippy
           rustup default stable
       - name: bpf-linker (hazır sürüm)
         run: |
