@@ -15,9 +15,14 @@ pub const MAKS_SATIR: u64 = 64 * 1024;
 #[serde(tag = "komut", rename_all = "snake_case")]
 pub enum Istek {
     /// Manuel limit ekle/güncelle.
-    Limit { hedef: Hedef, hiz_bayt_sn: u64 },
+    Limit {
+        hedef: Hedef,
+        hiz_bayt_sn: u64,
+    },
     /// `hedef = None`: tüm manuel limitleri kaldır.
-    Kaldir { hedef: Option<Hedef> },
+    Kaldir {
+        hedef: Option<Hedef>,
+    },
     Durum,
     /// Daemon'u temiz kapat.
     Dur,
@@ -96,10 +101,18 @@ mod testler {
     #[test]
     fn istek_gidis_donus() {
         let ornekler = [
-            Istek::Limit { hedef: Hedef::Comm("steam".into()), hiz_bayt_sn: 125_000 },
-            Istek::Limit { hedef: Hedef::Pid(42), hiz_bayt_sn: 1_000 },
+            Istek::Limit {
+                hedef: Hedef::Comm("steam".into()),
+                hiz_bayt_sn: 125_000,
+            },
+            Istek::Limit {
+                hedef: Hedef::Pid(42),
+                hiz_bayt_sn: 1_000,
+            },
             Istek::Kaldir { hedef: None },
-            Istek::Kaldir { hedef: Some(Hedef::Pid(7)) },
+            Istek::Kaldir {
+                hedef: Some(Hedef::Pid(7)),
+            },
             Istek::Durum,
             Istek::Dur,
         ];

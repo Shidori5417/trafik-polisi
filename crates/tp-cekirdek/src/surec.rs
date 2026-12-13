@@ -108,11 +108,21 @@ mod testler {
 
     #[test]
     fn atalar_zinciri_ve_dongu_korumasi() {
-        let liste = [s(1, 0, "init"), s(10, 1, "steam"), s(11, 10, "helper"), s(20, 21, "a"), s(21, 20, "b")];
+        let liste = [
+            s(1, 0, "init"),
+            s(10, 1, "steam"),
+            s(11, 10, "helper"),
+            s(20, 21, "a"),
+            s(21, 20, "b"),
+        ];
         let h: HashMap<u32, &Surec> = liste.iter().map(|x| (x.pid, x)).collect();
         let z: Vec<_> = kendisi_ve_atalar(11, &h).map(|x| x.pid).collect();
         assert_eq!(z, [11, 10, 1]);
-        assert_eq!(kendisi_ve_atalar(20, &h).count(), 64, "döngü sınırlandırılır");
+        assert_eq!(
+            kendisi_ve_atalar(20, &h).count(),
+            64,
+            "döngü sınırlandırılır"
+        );
         assert_eq!(kendisi_ve_atalar(999, &h).count(), 0);
     }
 }

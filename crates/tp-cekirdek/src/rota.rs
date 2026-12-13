@@ -23,7 +23,8 @@ pub fn ipv6_varsayilan(metin: &str) -> BTreeSet<String> {
         .lines()
         .filter_map(|l| {
             let a: Vec<&str> = l.split_whitespace().collect();
-            (a.len() >= 10 && a[0] == "00000000000000000000000000000000" && a[1] == "00").then(|| a[9].to_string())
+            (a.len() >= 10 && a[0] == "00000000000000000000000000000000" && a[1] == "00")
+                .then(|| a[9].to_string())
         })
         .collect()
 }
@@ -44,7 +45,10 @@ mod testler {
                  eth0\t00000000\t0100A8C0\t0003\t0\t0\t100\t00000000\t0\t0\t0\n\
                  eth0\t0000A8C0\t00000000\t0001\t0\t0\t100\t00FFFFFF\t0\t0\t0\n\
                  wlan0\t00000000\t0100A8C0\t0003\t0\t0\t600\t00000000\t0\t0\t0\n";
-        assert_eq!(ipv4_varsayilan(m).into_iter().collect::<Vec<_>>(), ["eth0", "wlan0"]);
+        assert_eq!(
+            ipv4_varsayilan(m).into_iter().collect::<Vec<_>>(),
+            ["eth0", "wlan0"]
+        );
         assert!(ipv4_varsayilan("").is_empty());
     }
 

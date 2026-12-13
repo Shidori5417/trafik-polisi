@@ -9,7 +9,7 @@ pub mod hiz;
 pub mod ipc;
 pub mod journal;
 pub mod model;
+pub mod motor;
 pub mod netlink;
 pub mod rota;
-pub mod motor;
 pub mod surec;

@@ -169,7 +169,8 @@ impl Motor {
             .oncelik
             .iter()
             .map(|o| {
-                let (aktif, son_gorulme) = eski.get(&o.ad).copied().unwrap_or((false, Duration::ZERO));
+                let (aktif, son_gorulme) =
+                    eski.get(&o.ad).copied().unwrap_or((false, Duration::ZERO));
                 OncelikKural {
                     sinif: format!("oncelik-{}", o.ad),
                     ad: o.ad.clone(),
@@ -289,9 +290,10 @@ impl Motor {
             }
 
             if let Some((hiz, sinif, neden)) = en {
-                plan.siniflar
-                    .entry(sinif.clone())
-                    .or_insert(SinifPlani { hiz_bayt_sn: hiz, neden });
+                plan.siniflar.entry(sinif.clone()).or_insert(SinifPlani {
+                    hiz_bayt_sn: hiz,
+                    neden,
+                });
                 plan.atamalar.insert(s.pid, sinif);
             }
         }
@@ -341,7 +343,13 @@ mod testler {
         let mut m = Motor::yeni(&cfg(OYUN), []);
         let p = m.hesapla(sn(0), &[s(100, 1, "pacman"), s(101, 1, "bash")]);
         assert_eq!(p, Plan::default());
-        assert_eq!(m.oncelik_durumlari()[0], OncelikDurumu { ad: "oyun".into(), aktif: false });
+        assert_eq!(
+            m.oncelik_durumlari()[0],
+            OncelikDurumu {
+                ad: "oyun".into(),
+                aktif: false
+            }
+        );
     }
 
     #[test]
@@ -352,8 +360,14 @@ mod testler {
         let discord = s(200, 1, "Discord");
 
         let p = m.hesapla(sn(10), &[hedef.clone(), diger.clone(), discord.clone()]);
-        assert_eq!(p.atamalar.get(&100).map(String::as_str), Some("oncelik-oyun"));
-        assert!(!p.atamalar.contains_key(&101), "listede olmayan süreç dokunulmaz");
+        assert_eq!(
+            p.atamalar.get(&100).map(String::as_str),
+            Some("oncelik-oyun")
+        );
+        assert!(
+            !p.atamalar.contains_key(&101),
+            "listede olmayan süreç dokunulmaz"
+        );
         assert!(!p.atamalar.contains_key(&200), "öncelikli süreç kısılmaz");
         assert_eq!(p.siniflar["oncelik-oyun"].hiz_bayt_sn, 125_000);
 
@@ -371,7 +385,14 @@ mod testler {
     #[test]
     fn joker_tetikleyici() {
         let mut m = Motor::yeni(&cfg(OYUN), []);
-        let p = m.hesapla(sn(0), &[s(1, 0, "init"), s(300, 1, "steam_app_730"), s(100, 1, "qbittorrent")]);
+        let p = m.hesapla(
+            sn(0),
+            &[
+                s(1, 0, "init"),
+                s(300, 1, "steam_app_730"),
+                s(100, 1, "qbittorrent"),
+            ],
+        );
         assert!(p.atamalar.contains_key(&100));
     }
 
@@ -404,7 +425,13 @@ mod testler {
             comm = ["steam"]
             hiz = "2mbit"
         "#);
-        let liste = [s(1, 0, "systemd"), s(10, 1, "steam"), s(11, 10, "steamwebhelper"), s(12, 11, "x"), s(50, 1, "other")];
+        let liste = [
+            s(1, 0, "systemd"),
+            s(10, 1, "steam"),
+            s(11, 10, "steamwebhelper"),
+            s(12, 11, "x"),
+            s(50, 1, "other"),
+        ];
         let mut m = Motor::yeni(&c, []);
         let p = m.hesapla(sn(0), &liste);
         assert_eq!(p.atamalar.keys().copied().collect::<Vec<_>>(), [10, 11, 12]);
@@ -426,7 +453,11 @@ mod testler {
             hiz = "1mbit"
         "#);
         // oyun, steam'in çocuğu; steam ataları arasında olduğu için normalde kısılırdı.
-        let liste = [s(10, 1, "steam"), s(11, 10, "steam_app_730"), s(12, 10, "steamwebhelper")];
+        let liste = [
+            s(10, 1, "steam"),
+            s(11, 10, "steam_app_730"),
+            s(12, 10, "steamwebhelper"),
+        ];
         let mut m = Motor::yeni(&c, []);
         let p = m.hesapla(sn(0), &liste);
         assert!(p.atamalar.contains_key(&10));
@@ -436,10 +467,17 @@ mod testler {
 
     #[test]
     fn korunan_surecler_asla_atanmaz() {
-        let c = cfg("[[limit]]\nad='a'\ncomm=['kthreadd','systemd','trafik-polisi','bash']\nhiz='1mbit'");
+        let c = cfg(
+            "[[limit]]\nad='a'\ncomm=['kthreadd','systemd','trafik-polisi','bash']\nhiz='1mbit'",
+        );
         let mut kt = s(2, 0, "kthreadd");
         kt.cekirdek = true;
-        let liste = [s(1, 0, "systemd"), kt, s(500, 1, "trafik-polisi"), s(600, 1, "bash")];
+        let liste = [
+            s(1, 0, "systemd"),
+            kt,
+            s(500, 1, "trafik-polisi"),
+            s(600, 1, "bash"),
+        ];
         let mut m = Motor::yeni(&c, [500]);
         let p = m.hesapla(sn(0), &liste);
         assert_eq!(p.atamalar.keys().copied().collect::<Vec<_>>(), [600]);
@@ -457,7 +495,11 @@ mod testler {
         assert_eq!(p.siniflar["manuel-pid-11"].hiz_bayt_sn, 50_000);
 
         m.manuel_ekle(Hedef::Comm("STEAM".into()), 1);
-        assert_eq!(m.manuel_limitler().len(), 3, "büyük/küçük harf farklı hedef sayılır");
+        assert_eq!(
+            m.manuel_limitler().len(),
+            3,
+            "büyük/küçük harf farklı hedef sayılır"
+        );
         m.manuel_ekle(Hedef::Comm("steam".into()), 200_000);
         assert_eq!(m.manuel_limitler().len(), 3, "aynı hedef güncellenir");
 
@@ -472,7 +514,10 @@ mod testler {
         assert_eq!(Hedef::ayristir("1234"), Hedef::Pid(1234));
         assert_eq!(Hedef::ayristir("0"), Hedef::Comm("0".into()));
         assert_eq!(Hedef::ayristir("steam"), Hedef::Comm("steam".into()));
-        assert_eq!(Hedef::Comm("Web Content/x".into()).etiket(), "manuel-comm-web_content_x");
+        assert_eq!(
+            Hedef::Comm("Web Content/x".into()).etiket(),
+            "manuel-comm-web_content_x"
+        );
     }
 
     #[test]

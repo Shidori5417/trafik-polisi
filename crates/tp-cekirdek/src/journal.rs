@@ -43,7 +43,8 @@ impl Gunluk {
     /// Atomik yazma: geçici dosya + rename, izinler 0600.
     pub fn yaz(&self, yol: &Path) -> Result<()> {
         if let Some(dizin) = yol.parent() {
-            fs::create_dir_all(dizin).with_context(|| format!("{} oluşturulamadı", dizin.display()))?;
+            fs::create_dir_all(dizin)
+                .with_context(|| format!("{} oluşturulamadı", dizin.display()))?;
         }
         let gecici = yol.with_extension("json.tmp");
         {
@@ -51,7 +52,9 @@ impl Gunluk {
             f.write(true).create(true).truncate(true);
             #[cfg(unix)]
             std::os::unix::fs::OpenOptionsExt::mode(&mut f, 0o600);
-            let mut f = f.open(&gecici).with_context(|| format!("{} açılamadı", gecici.display()))?;
+            let mut f = f
+                .open(&gecici)
+                .with_context(|| format!("{} açılamadı", gecici.display()))?;
             f.write_all(&serde_json::to_vec_pretty(self)?)?;
             f.sync_all()?;
         }
@@ -78,11 +81,19 @@ mod testler {
         let dizin = std::env::temp_dir().join(format!("tp-gunluk-test-{}", std::process::id()));
         let yol = dizin.join("alt/gunluk.json");
         assert_eq!(Gunluk::oku(&yol).unwrap(), None);
-        let mut g = Gunluk { daemon_pid: 7, cgroup_kok: "/sys/fs/cgroup/tp".into(), ..Default::default() };
+        let mut g = Gunluk {
+            daemon_pid: 7,
+            cgroup_kok: "/sys/fs/cgroup/tp".into(),
+            ..Default::default()
+        };
         assert!(g.bos_mu());
         g.siniflar.insert("limit-a".into());
         g.kokenler.insert(10, "/user.slice/x.scope".into());
-        g.qdiscler.push(QdiscKaydi { arayuz: "eth0".into(), ifindex: 2, onceki: "mq".into() });
+        g.qdiscler.push(QdiscKaydi {
+            arayuz: "eth0".into(),
+            ifindex: 2,
+            onceki: "mq".into(),
+        });
         assert!(!g.bos_mu());
         g.yaz(&yol).unwrap();
         assert_eq!(Gunluk::oku(&yol).unwrap(), Some(g));

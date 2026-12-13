@@ -167,12 +167,23 @@ mod testler {
 
     #[test]
     fn istek_bayt_duzeni() {
-        let b = qdisc_istegi(RTM_NEWQDISC, NLM_F_CREATE | NLM_F_REPLACE | NLM_F_ACK, 7, 3, TC_H_ROOT, 0, Some("fq"));
+        let b = qdisc_istegi(
+            RTM_NEWQDISC,
+            NLM_F_CREATE | NLM_F_REPLACE | NLM_F_ACK,
+            7,
+            3,
+            TC_H_ROOT,
+            0,
+            Some("fq"),
+        );
         // 16 başlık + 20 tcmsg + (4 + "fq\0" = 7 -> 8)
         assert_eq!(b.len(), 16 + 20 + 8);
         assert_eq!(u32_oku(&b, 0) as usize, b.len());
         assert_eq!(u16_oku(&b, 4), RTM_NEWQDISC);
-        assert_eq!(u16_oku(&b, 6), NLM_F_REQUEST | NLM_F_CREATE | NLM_F_REPLACE | NLM_F_ACK);
+        assert_eq!(
+            u16_oku(&b, 6),
+            NLM_F_REQUEST | NLM_F_CREATE | NLM_F_REPLACE | NLM_F_ACK
+        );
         assert_eq!(u32_oku(&b, 8), 7);
         assert_eq!(i32::from_ne_bytes(b[20..24].try_into().unwrap()), 3);
         assert_eq!(u32_oku(&b, 28), TC_H_ROOT);

@@ -94,18 +94,22 @@ impl Config {
     }
 
     pub fn dosyadan(yol: &Path) -> Result<Self> {
-        let metin = std::fs::read_to_string(yol)
-            .with_context(|| format!("{} okunamadı", yol.display()))?;
+        let metin =
+            std::fs::read_to_string(yol).with_context(|| format!("{} okunamadı", yol.display()))?;
         Self::metinden(&metin).with_context(|| format!("{} geçersiz", yol.display()))
     }
 
     pub fn dogrula(&self) -> Result<()> {
         let g = &self.genel;
         ensure!(
-            g.cgroup_kok.starts_with("/sys/fs/cgroup/") && g.cgroup_kok.len() > "/sys/fs/cgroup/".len(),
+            g.cgroup_kok.starts_with("/sys/fs/cgroup/")
+                && g.cgroup_kok.len() > "/sys/fs/cgroup/".len(),
             "genel.cgroup_kok, /sys/fs/cgroup/ altında bir alt dizin olmalı (kök cgroup'a asla bağlanmayız)"
         );
-        ensure!(!g.cgroup_kok.contains(".."), "genel.cgroup_kok '..' içeremez");
+        ensure!(
+            !g.cgroup_kok.contains(".."),
+            "genel.cgroup_kok '..' içeremez"
+        );
         ensure!(
             (100..=60_000).contains(&g.yoklama_ms),
             "genel.yoklama_ms 100..60000 olmalı"
@@ -117,14 +121,26 @@ impl Config {
         ensure!(!g.arayuzler.is_empty(), "genel.arayuzler boş olamaz");
         let mut adlar = BTreeSet::new();
         for l in &self.limit {
-            ensure!(ad_gecerli(&l.ad), "limit adı geçersiz: '{}' (harf, rakam, - ve _)", l.ad);
-            ensure!(adlar.insert(format!("limit-{}", l.ad)), "tekrarlanan limit adı: {}", l.ad);
+            ensure!(
+                ad_gecerli(&l.ad),
+                "limit adı geçersiz: '{}' (harf, rakam, - ve _)",
+                l.ad
+            );
+            ensure!(
+                adlar.insert(format!("limit-{}", l.ad)),
+                "tekrarlanan limit adı: {}",
+                l.ad
+            );
             ensure!(!l.comm.is_empty(), "limit '{}': comm boş", l.ad);
             self::bos_desen_yok(&l.comm, &l.ad)?;
         }
         for o in &self.oncelik {
             ensure!(ad_gecerli(&o.ad), "oncelik adı geçersiz: '{}'", o.ad);
-            ensure!(adlar.insert(format!("oncelik-{}", o.ad)), "tekrarlanan oncelik adı: {}", o.ad);
+            ensure!(
+                adlar.insert(format!("oncelik-{}", o.ad)),
+                "tekrarlanan oncelik adı: {}",
+                o.ad
+            );
             ensure!(!o.comm.is_empty(), "oncelik '{}': comm boş", o.ad);
             if o.hedef.is_empty() {
                 bail!(
@@ -143,7 +159,10 @@ impl Config {
 fn bos_desen_yok(liste: &[String], kural: &str) -> Result<()> {
     for d in liste {
         ensure!(!d.trim().is_empty(), "kural '{kural}': boş süreç adı");
-        ensure!(d.trim() != "*", "kural '{kural}': tek başına '*' tüm süreçleri kapsar, izin verilmez");
+        ensure!(
+            d.trim() != "*",
+            "kural '{kural}': tek başına '*' tüm süreçleri kapsar, izin verilmez"
+        );
     }
     Ok(())
 }

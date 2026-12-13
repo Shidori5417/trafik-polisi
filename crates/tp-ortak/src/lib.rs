@@ -254,10 +254,7 @@ mod testler {
         let mut s = sinif(1_000_000);
         let mut simdi = 0;
         for _ in 0..1000 {
-            assert_eq!(
-                zamanla(&mut s, simdi, 1500),
-                Karar::Gec { cikis_ns: simdi }
-            );
+            assert_eq!(zamanla(&mut s, simdi, 1500), Karar::Gec { cikis_ns: simdi });
             simdi += 3_000_000;
         }
     }

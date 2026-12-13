@@ -5,14 +5,14 @@
 //! zamanına ayarlanır. Paketi gerçekten bekleten şey, çıkış arayüzündeki `fq`
 //! qdisc'tir. Karar mantığı `tp_ortak::zamanla` içindedir (birim testli).
 use aya_ebpf::{
-    bindings::{BPF_NOEXIST, __sk_buff},
+    EbpfContext,
+    bindings::{__sk_buff, BPF_NOEXIST},
     helpers::{bpf_ktime_get_ns, bpf_skb_cgroup_id},
     macros::{cgroup_skb, map},
     maps::{HashMap, PerCpuHashMap},
     programs::SkBuffContext,
-    EbpfContext,
 };
-use tp_ortak::{donus, zamanla, Karar, Sayac, Sinif, MAKS_SINIF};
+use tp_ortak::{Karar, MAKS_SINIF, Sayac, Sinif, donus, zamanla};
 
 /// cgroup kimliği -> hız ayarı ve pacing durumu.
 #[map]

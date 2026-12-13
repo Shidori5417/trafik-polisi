@@ -35,7 +35,9 @@ pub fn ayristir(girdi: &str) -> Result<u64, HizHatasi> {
         .unwrap_or(metin.len());
     let (sayi, birim) = metin.split_at(sayi_sonu);
     if sayi.is_empty() {
-        return Err(HizHatasi(format!("'{girdi}' bir hız değil (örnek: 2mbit, 500KB/s)")));
+        return Err(HizHatasi(format!(
+            "'{girdi}' bir hız değil (örnek: 2mbit, 500KB/s)"
+        )));
     }
     let deger: f64 = sayi
         .parse()
@@ -68,7 +70,9 @@ pub fn ayristir(girdi: &str) -> Result<u64, HizHatasi> {
         )));
     }
     if bayt > MAKS_HIZ as f64 {
-        return Err(HizHatasi(format!("'{girdi}' çok yüksek (üst sınır 100 Gbit/s)")));
+        return Err(HizHatasi(format!(
+            "'{girdi}' çok yüksek (üst sınır 100 Gbit/s)"
+        )));
     }
     Ok(bayt as u64)
 }

@@ -14,7 +14,7 @@ path = "src/main.rs"
 
 [dependencies]
 anyhow = "1"
-clap = { version = "4", features = ["derive"] }
+clap = { version = "4", features = ["derive", "env"] }
 log = "0.4"
 env_logger = "0.11"
 ratatui = "0.30"
@@ -22,6 +22,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "1"
 tp-ortak = { workspace = true, features = ["serde"] }
+tp-cekirdek.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
