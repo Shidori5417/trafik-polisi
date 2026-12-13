@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    name: x86_64-unknown-linux-gnu
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust (stable) ve nightly (eBPF için)
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup toolchain install nightly --profile minimal -c rust-src
+          rustup default stable
+      - name: bpf-linker (hazır sürüm)
+        run: |
+          curl -sL https://github.com/aya-rs/bpf-linker/releases/download/v0.13.0/bpf-linker-x86_64-unknown-linux-musl.tar.zst -o bl.tar.zst
+          mkdir -p "$HOME/.local/bin"
+          tar --zstd -xf bl.tar.zst -C "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked -p trafik-polisi
+      - name: Paketle
+        run: |
+          set -euo pipefail
+          name="trafik-polisi-${GITHUB_REF_NAME}-x86_64-linux"
+          mkdir -p "dist/$name"
+          cp target/release/trafik-polisi "dist/$name/"
+          cp README.md LICENSE-MIT LICENSE-APACHE docs/config.ornek.toml "dist/$name/"
+          tar czf "dist/$name.tar.gz" -C dist "$name"
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: dist/*.tar.gz
