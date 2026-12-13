@@ -221,7 +221,7 @@ impl Uygulayici {
             match cgroup::tasi(&dizin, *pid) {
                 Ok(true) => {
                     if !self.gunluk.kokenler.contains_key(pid) {
-                        // Zaten bizim cgroup'umuzdaysa (çökmeden kalan/kalıtılan) kök cgroup'a döneriz.
+                        // Kalıtılan (fork ile zaten bizim cgroup'umuzda doğan) süreçte özgün yol atasından bulunur.
                         let kok_goreli = format!(
                             "/{}",
                             self.ayar
@@ -232,7 +232,7 @@ impl Uygulayici {
                         );
                         let yol = ozgun
                             .filter(|y| !y.starts_with(&kok_goreli))
-                            .unwrap_or_else(|| "/".to_string());
+                            .unwrap_or_else(|| geri_al::ozgun_bul(*pid, &self.gunluk.kokenler));
                         self.gunluk.kokenler.insert(*pid, yol);
                     }
                     self.atamalar.insert(*pid, sinif.clone());

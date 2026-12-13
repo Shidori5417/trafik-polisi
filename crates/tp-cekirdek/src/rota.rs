@@ -3,6 +3,13 @@
 
 use std::collections::BTreeSet;
 
+const RTF_UP: u32 = 0x1;
+const RTF_REJECT: u32 = 0x200;
+
+fn bayrak(s: &str) -> u32 {
+    u32::from_str_radix(s, 16).unwrap_or(0)
+}
+
 /// IPv4: `Iface Destination Gateway Flags ... Mask ...`; varsayılan rota = hedef ve maske 0.
 #[must_use]
 pub fn ipv4_varsayilan(metin: &str) -> BTreeSet<String> {
@@ -11,20 +18,32 @@ pub fn ipv4_varsayilan(metin: &str) -> BTreeSet<String> {
         .skip(1)
         .filter_map(|l| {
             let a: Vec<&str> = l.split_whitespace().collect();
-            (a.len() >= 8 && a[1] == "00000000" && a[7] == "00000000").then(|| a[0].to_string())
+            let uygun = a.len() >= 8
+                && a[1] == "00000000"
+                && a[7] == "00000000"
+                && bayrak(a[3]) & RTF_UP != 0
+                && bayrak(a[3]) & RTF_REJECT == 0
+                && a[0] != "lo";
+            uygun.then(|| a[0].to_string())
         })
         .collect()
 }
 
 /// IPv6: `dest(32hex) plen(2hex) src slen nexthop metric refcnt use flags iface`.
+/// "unreachable" (RTF_REJECT) varsayılan rotaları ve `lo` yok sayılır.
 #[must_use]
 pub fn ipv6_varsayilan(metin: &str) -> BTreeSet<String> {
     metin
         .lines()
         .filter_map(|l| {
             let a: Vec<&str> = l.split_whitespace().collect();
-            (a.len() >= 10 && a[0] == "00000000000000000000000000000000" && a[1] == "00")
-                .then(|| a[9].to_string())
+            let uygun = a.len() >= 10
+                && a[0] == "00000000000000000000000000000000"
+                && a[1] == "00"
+                && bayrak(a[8]) & RTF_UP != 0
+                && bayrak(a[8]) & RTF_REJECT == 0
+                && a[9] != "lo";
+            uygun.then(|| a[9].to_string())
         })
         .collect()
 }
@@ -57,6 +76,19 @@ mod testler {
         let m = "00000000000000000000000000000000 00 00000000000000000000000000000000 00 fe80000000000000aaaaaaaaaaaaaaaa 00000400 00000001 00000000 00000003 eth1\n\
                  fe800000000000000000000000000000 40 00000000000000000000000000000000 00 00000000000000000000000000000000 00000100 00000001 00000000 00000001 eth1\n";
         assert_eq!(ipv6_varsayilan(m).into_iter().collect::<Vec<_>>(), ["eth1"]);
+    }
+
+    #[test]
+    fn reddedilen_ve_loopback_rotalari_yok_sayilir() {
+        let v6 = "00000000000000000000000000000000 00 00000000000000000000000000000000 00 00000000000000000000000000000000 ffffffff 00000001 00000000 00200200 lo\n";
+        assert!(ipv6_varsayilan(v6).is_empty());
+        let v4 = "Iface\tDestination\tGateway\tFlags\tRefCnt\tUse\tMetric\tMask\n\
+                  eth0\t00000000\t0100A8C0\t0000\t0\t0\t100\t00000000\n\
+                  lo\t00000000\t00000000\t0001\t0\t0\t0\t00000000\n";
+        assert!(
+            ipv4_varsayilan(v4).is_empty(),
+            "UP bayrağı olmayan ve lo yok sayılır"
+        );
     }
 
     #[test]

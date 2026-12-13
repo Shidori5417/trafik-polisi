@@ -17,7 +17,7 @@ pub struct Rapor {
 }
 
 /// Süreç atalarından birinin kayıtlı özgün cgroup'unu bulur (yoksa kök).
-fn ozgun_bul(pid: u32, kayit: &BTreeMap<u32, String>) -> String {
+pub fn ozgun_bul(pid: u32, kayit: &BTreeMap<u32, String>) -> String {
     let mut p = pid;
     for _ in 0..32 {
         if let Some(y) = kayit.get(&p) {

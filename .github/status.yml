@@ -1,0 +1,10 @@
+# Read by github.com/Shidori5417 (profile README) and the portfolio site.
+# Edit when the project's state changes; no need to touch it otherwise.
+# status: active | prototype | released | maintenance | paused | archived
+status: prototype
+focus:
+  en: "Per-process egress bandwidth limiter for Linux: cgroup v2 + eBPF EDT pacing + fq, with an auto-priority engine."
+  tr: "Linux için süreç bazlı egress bant genişliği sınırlayıcı: cgroup v2 + eBPF EDT + fq ve otomatik öncelik motoru."
+note:
+  en: "Pure logic and netlink/qdisc layer tested; the eBPF program is compiled but not yet verified on a live kernel."
+  tr: "Saf mantık ve netlink/qdisc katmanı test edildi; eBPF programı derleniyor ama canlı çekirdekte henüz doğrulanmadı."
