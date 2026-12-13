@@ -156,6 +156,9 @@ yakinda "$UDPHIZ" $HEDEF_HIZ 25 && gecti "UDP hızı hedefin ±%25'i içinde (fa
 tp durum --json | grep -o '"dusen_paket": *[0-9]*' | sed 's/^/  | /'
 
 echo; echo "== Senaryo 4: kapanışta geri alma =="
+# Senaryo 3'ün manuel limiti hâlâ geçerli: kaldırılmazsa daemon yeni tp-sender sürecini
+# "önce" anlık görüntüsü alınmadan yönetilen cgroup'a taşır ve karşılaştırma yanlış olur.
+tp kaldir tp-sender >/dev/null
 $NSA_CMD python3 "$YARD" bekle tp-sender 60 &
 BEKLE=$!
 sleep 1.5

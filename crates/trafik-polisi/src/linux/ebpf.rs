@@ -37,7 +37,9 @@ impl EgressEbpf {
             .attach(
                 cgroup,
                 CgroupSkbAttachType::Egress,
-                CgroupAttachMode::AllowMultiple,
+                // bpf_link_create cgroup bağlantılarında flag kabul etmez (EINVAL); link'ler
+                // çekirdekte her zaman çoklu (BPF_F_ALLOW_MULTI) olarak bağlanır. Single = flag 0.
+                CgroupAttachMode::Single,
             )
             .context("cgroup v2 egress programı bağlanamadı")?;
         let siniflar =
