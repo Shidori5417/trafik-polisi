@@ -23,7 +23,7 @@ WSL'de `sudo -n` parola istiyor ("interactive authentication is required"). ORTA
 
 - eBPF `cgroup_skb` programı **çekirdek doğrulayıcısından geçirilmedi**; `skb->tstamp` yazımı + `fq` ile gerçek hız ölçümü **yapılmadı**.
 - `scripts/entegrasyon-testi.sh` (netns+veth, TCP ±%20, UDP ±%25, öncelik motoru, SIGTERM/SIGINT geri alma) yazıldı, `bash -n` ve `py_compile` geçti ama **koşturulmadı**. Sonuç: **ölçüm yok.**
-- CI iş akışı (`.github/workflows/ci.yml`) yazıldı; ilk çalışma sonucu aşağıdaki "CI" bölümündedir.
+- CI (GitHub Actions): Linux işi (fmt, clippy, test, eBPF lint, yetkisiz userns qdisc testi) ve Windows işi (saf mantık) **yeşil**; root gerektiren entegrasyon testi CI’da yok.
 
 Root'lu makinede çalıştırmak için:
 
