@@ -88,6 +88,11 @@ mod testler {
         };
         assert!(g.bos_mu());
         g.siniflar.insert("limit-a".into());
+        g.siniflar
+            .insert(crate::motor::Hedef::Comm("a b".into()).etiket());
+        g.siniflar
+            .insert(crate::motor::Hedef::Comm("a_b".into()).etiket());
+        assert_eq!(g.siniflar.len(), 3);
         g.kokenler.insert(10, "/user.slice/x.scope".into());
         g.qdiscler.push(QdiscKaydi {
             arayuz: "eth0".into(),
