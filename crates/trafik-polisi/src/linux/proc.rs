@@ -2,7 +2,7 @@
 
 use std::{fs, io, path::Path};
 
-use tp_cekirdek::surec::{Surec, cgroup_yolu_ayristir, stat_ayristir};
+use tp_cekirdek::surec::{Surec, cgroup_yolu_ayristir, stat_ayristir, stat_baslangic_zamani};
 
 /// Tüm süreçlerin anlık görüntüsü. Okuma sırasında ölen süreçler sessizce atlanır.
 pub fn surecleri_oku() -> io::Result<Vec<Surec>> {
@@ -37,6 +37,12 @@ pub fn cgroup_yolu(pid: u32) -> Option<String> {
 
 pub fn var_mi(pid: u32) -> bool {
     Path::new(&format!("/proc/{pid}")).exists()
+}
+
+/// Sürecin `/proc/<pid>/stat` başlangıç zamanı (alan 22, PID yeniden kullanımı için).
+pub fn baslangic_zamani(pid: u32) -> Option<u64> {
+    let stat = fs::read(format!("/proc/{pid}/stat")).ok()?;
+    stat_baslangic_zamani(&stat)
 }
 
 pub fn varsayilan_rota_arayuzleri() -> Vec<String> {

@@ -33,6 +33,20 @@ pub fn stat_ayristir(stat: &[u8]) -> Option<(String, u32, bool)> {
     Some((comm, ppid, flags & PF_KTHREAD != 0))
 }
 
+/// `/proc/<pid>/stat` içeriğinden sürecin başlangıç zamanını (alan 22, clock tick) çıkarır.
+/// PID yeniden kullanımını ayırt etmek için kullanılır.
+#[must_use]
+pub fn stat_baslangic_zamani(stat: &[u8]) -> Option<u64> {
+    let ac = stat.iter().position(|&b| b == b'(')?;
+    let kapa = stat.iter().rposition(|&b| b == b')')?;
+    if kapa <= ac {
+        return None;
+    }
+    let geri = std::str::from_utf8(&stat[kapa + 1..]).ok()?;
+    // `)` sonrası alan 3 (state) ile başlar; alan 22 (starttime) 19. indekstedir.
+    geri.split_ascii_whitespace().nth(19)?.parse().ok()
+}
+
 /// `/proc/<pid>/cgroup` içeriğinden cgroup v2 yolunu (`0::/yol`) çıkarır.
 #[must_use]
 pub fn cgroup_yolu_ayristir(metin: &str) -> Option<String> {
@@ -84,6 +98,16 @@ mod testler {
     fn stat_cekirdek_is_parcacigi() {
         let s = b"2 (kthreadd) S 0 0 0 0 -1 2129984 0";
         assert_eq!(stat_ayristir(s), Some(("kthreadd".into(), 0, true)));
+    }
+
+    #[test]
+    fn stat_baslangic_zamani_ayristirilir() {
+        let s = b"1234 (discord) S 1 1234 1234 0 -1 4194560 100 0 0 0 5 3 0 0 20 0 1 0 987654 1 2";
+        assert_eq!(stat_baslangic_zamani(s), Some(987_654));
+        let parantezli = b"42 (a) b (x)) R 7 2 3 4 5 4194560 0 0 0 0 0 0 0 0 20 0 1 0 424242 1 2";
+        assert_eq!(stat_baslangic_zamani(parantezli), Some(424_242));
+        assert_eq!(stat_baslangic_zamani(b"42 (a) R 1 2 3"), None);
+        assert_eq!(stat_baslangic_zamani(b"42 (bozuk"), None);
     }
 
     #[test]
