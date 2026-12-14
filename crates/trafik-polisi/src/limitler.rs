@@ -3,12 +3,9 @@
 use std::{collections::HashMap, path::PathBuf};
 
 use anyhow::{Result, bail};
-use tp_cekirdek::{
-    eslesme::Desen,
-    hiz,
-    ipc::{Istek, Yanit},
-    motor::Hedef,
-};
+#[cfg(target_os = "linux")]
+use tp_cekirdek::ipc::{Istek, Yanit};
+use tp_cekirdek::{eslesme::Desen, hiz, motor::Hedef};
 
 pub enum Arkauc {
     Demo(Vec<(Hedef, u64)>),
@@ -104,8 +101,3 @@ fn yanit(y: Yanit) -> Result<String> {
         Yanit::Durum(_) => bail!("beklenmeyen yanıt"),
     }
 }
-
-#[allow(unused_imports)]
-use Istek as _;
-#[allow(unused_imports)]
-use Yanit as _;
