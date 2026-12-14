@@ -1,0 +1,26 @@
+[Unit]
+Description=trafik-polisi - süreç bazlı egress bant genişliği sınırlayıcı
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/trafik-polisi calistir
+ExecReload=/bin/kill -HUP $MAINPID
+# Çökme (SIGKILL vb.) durumunda bile cgroup ve qdisc değişikliklerini günlükten geri al.
+ExecStopPost=-/usr/local/bin/trafik-polisi temizle
+
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+# eBPF, cgroup v2 ve netlink (qdisc) yönetimi için root gerekir; yalnızca güvenli temel sıkılaştırmalar.
+UMask=0077
+ProtectHome=yes
+PrivateTmp=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

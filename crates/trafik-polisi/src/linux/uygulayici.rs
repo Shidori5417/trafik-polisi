@@ -37,7 +37,8 @@ pub struct Uygulayici {
     soket: Soket,
     gunluk: Gunluk,
     siniflar: BTreeMap<String, SinifDurumu>,
-    atamalar: BTreeMap<u32, String>,
+    /// PID -> (sınıf adı, `/proc/<pid>/stat` başlangıç zamanı).
+    atamalar: BTreeMap<u32, (String, Option<u64>)>,
     /// Üzerinde fq doğrulanmış arayüzler (kurduğumuz + zaten fq olanlar).
     fq_hazir: BTreeSet<String>,
     /// Hata/uyarı tekrarını önlemek için.
@@ -213,8 +214,15 @@ impl Uygulayici {
 
         // 3. Süreçleri taşı.
         for (pid, sinif) in &plan.atamalar {
-            if self.atamalar.get(pid) == Some(sinif) {
-                continue;
+            let baslangic = proc::baslangic_zamani(*pid);
+            if let Some((onceki_sinif, onceki_baslangic)) = self.atamalar.get(pid) {
+                if onceki_sinif == sinif && *onceki_baslangic == baslangic && baslangic.is_some() {
+                    continue;
+                }
+                if *onceki_baslangic != baslangic {
+                    // PID başka bir süreçle yeniden kullanılmış: eski köken kaydını sil.
+                    self.gunluk.kokenler.remove(pid);
+                }
             }
             let ozgun = proc::cgroup_yolu(*pid);
             let dizin = self.sinif_dizini(sinif);
@@ -235,7 +243,7 @@ impl Uygulayici {
                             .unwrap_or_else(|| geri_al::ozgun_bul(*pid, &self.gunluk.kokenler));
                         self.gunluk.kokenler.insert(*pid, yol);
                     }
-                    self.atamalar.insert(*pid, sinif.clone());
+                    self.atamalar.insert(*pid, (sinif.clone(), baslangic));
                     self.kirli = true;
                 }
                 Ok(false) => {} // süreç yoldayken öldü

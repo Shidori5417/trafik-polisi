@@ -127,10 +127,11 @@ mod testler {
 
     #[test]
     fn yanit_gidis_donus() {
+        let sinif_adi = Hedef::Comm("a b".into()).etiket();
         let y = Yanit::Durum(DurumRaporu {
             surum: "0.1.0".into(),
             siniflar: vec![SinifRaporu {
-                ad: "manuel-comm-steam".into(),
+                ad: sinif_adi,
                 hiz_bayt_sn: 1,
                 neden: "manuel".into(),
                 pidler: vec![1, 2],

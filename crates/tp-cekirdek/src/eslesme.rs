@@ -111,8 +111,28 @@ mod testler {
 
     #[test]
     fn kesik_utf8_karakter() {
+        // 2, 3 ve 4 baytlık UTF-8 dizileri 15 bayt sınırında bölünse bile geçerli UTF-8 üretir.
         let d = Desen::yeni("12345678901234ş-app");
         assert!(d.eslesir("12345678901234\u{FFFD}"));
+        assert_eq!(
+            comm_adi("12345678901234ş".as_bytes()),
+            "12345678901234\u{FFFD}"
+        );
+
+        let uc_bayt = "1234567890123€x"; // 13 + 3 = 16 bayt (€ iki baytı kalır)
+        let d3 = Desen::yeni(uc_bayt);
+        assert!(d3.eslesir(uc_bayt));
+        assert_eq!(comm_adi(uc_bayt.as_bytes()), "1234567890123\u{FFFD}");
+
+        let dort_bayt = "123456789012🚀x"; // 12 + 4 = 16 bayt (🚀 üç baytı kalır)
+        let d4 = Desen::yeni(dort_bayt);
+        assert!(d4.eslesir(dort_bayt));
+        assert_eq!(comm_adi(dort_bayt.as_bytes()), "123456789012\u{FFFD}");
+
+        // Tam sığan çok baytlı Türkçe ad kesilmez.
+        let turkce = "çğışöü"; // 12 bayt
+        assert_eq!(comm_adi(turkce.as_bytes()), turkce);
+        assert!(Desen::yeni(turkce).eslesir(turkce));
     }
 
     #[test]

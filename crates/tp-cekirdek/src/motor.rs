@@ -27,6 +27,16 @@ use crate::{
     surec::{Surec, kendisi_ve_atalar},
 };
 
+/// Platform ve sürüm bağımsız kısa kararlı özet (64-bit FNV-1a -> 32-bit katlama).
+fn kisa_ozet(girdi: &str) -> u32 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for &b in girdi.as_bytes() {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    ((h >> 32) ^ h) as u32
+}
+
 /// Manuel limitin hedefi: tek bir PID ya da süreç adı.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Hedef {
@@ -45,7 +55,7 @@ impl Hedef {
         }
     }
 
-    /// Sınıf (cgroup) adında kullanılan güvenli etiket.
+    /// Sınıf (cgroup) adında kullanılan güvenli ve çakışmasız etiket.
     #[must_use]
     pub fn etiket(&self) -> String {
         match self {
@@ -62,7 +72,12 @@ impl Hedef {
                         }
                     })
                     .collect();
-                format!("manuel-comm-{temiz}")
+                let ozet = kisa_ozet(c);
+                if temiz.is_empty() {
+                    format!("manuel-comm-{ozet:08x}")
+                } else {
+                    format!("manuel-comm-{temiz}-{ozet:08x}")
+                }
             }
         }
     }
@@ -490,7 +505,8 @@ mod testler {
         m.manuel_ekle(Hedef::ayristir("steam"), 100_000);
         m.manuel_ekle(Hedef::ayristir("11"), 50_000);
         let p = m.hesapla(sn(0), &liste);
-        assert_eq!(p.atamalar[&10], "manuel-comm-steam");
+        assert_eq!(p.atamalar[&10], Hedef::Comm("steam".into()).etiket());
+        assert!(p.atamalar[&10].starts_with("manuel-comm-steam-"));
         assert_eq!(p.atamalar[&11], "manuel-pid-11");
         assert_eq!(p.siniflar["manuel-pid-11"].hiz_bayt_sn, 50_000);
 
@@ -514,10 +530,61 @@ mod testler {
         assert_eq!(Hedef::ayristir("1234"), Hedef::Pid(1234));
         assert_eq!(Hedef::ayristir("0"), Hedef::Comm("0".into()));
         assert_eq!(Hedef::ayristir("steam"), Hedef::Comm("steam".into()));
-        assert_eq!(
-            Hedef::Comm("Web Content/x".into()).etiket(),
-            "manuel-comm-web_content_x"
-        );
+        let web = Hedef::Comm("Web Content/x".into()).etiket();
+        assert!(web.starts_with("manuel-comm-web_content_x-"));
+        assert_eq!(web, Hedef::Comm("Web Content/x".into()).etiket());
+    }
+
+    #[test]
+    fn manuel_etiket_cakismaz_ve_guvenli_cgroup_adidir() {
+        let uzun_a = format!("{}1", "a".repeat(30));
+        let uzun_b = format!("{}2", "a".repeat(30));
+        let hedefler = [
+            Hedef::Comm("a b".into()),
+            Hedef::Comm("a_b".into()),
+            Hedef::Comm("a/b".into()),
+            Hedef::Comm("steam".into()),
+            Hedef::Comm("STEAM".into()),
+            Hedef::Comm(uzun_a),
+            Hedef::Comm(uzun_b),
+            Hedef::Comm(String::new()),
+            Hedef::Comm("..".into()),
+        ];
+        let mut gorulen = HashSet::new();
+        for h in &hedefler {
+            let e = h.etiket();
+            assert!(e.starts_with("manuel-comm-"), "beklenmeyen önek: {e}");
+            assert!(
+                e.bytes().all(|b| b.is_ascii_lowercase()
+                    || b.is_ascii_digit()
+                    || b == b'-'
+                    || b == b'_'),
+                "cgroup için güvensiz karakter: {e}"
+            );
+            assert!(!e.contains(".."), "path traversal içeremez: {e}");
+            assert!(e.len() <= 64, "beklenenden uzun etiket: {e}");
+            assert!(gorulen.insert(e.clone()), "çakışan etiket: {e} ({h:?})");
+        }
+    }
+
+    #[test]
+    fn benzer_manuel_hedefler_ayri_sinif_ve_hiz_alir() {
+        let mut m = Motor::yeni(&Config::default(), []);
+        m.manuel_ekle(Hedef::Comm("a b".into()), 125_000);
+        m.manuel_ekle(Hedef::Comm("a_b".into()), 625_000);
+
+        for liste in [
+            [s(10, 1, "a b"), s(11, 1, "a_b")],
+            [s(11, 1, "a_b"), s(10, 1, "a b")],
+        ] {
+            let p = m.hesapla(sn(0), &liste);
+            let s10 = &p.atamalar[&10];
+            let s11 = &p.atamalar[&11];
+            assert_ne!(s10, s11, "iki hedef farklı sınıflara düşmeli");
+            assert_eq!(p.siniflar.len(), 2);
+            assert_eq!(p.siniflar[s10].hiz_bayt_sn, 125_000);
+            assert_eq!(p.siniflar[s11].hiz_bayt_sn, 625_000);
+        }
     }
 
     #[test]

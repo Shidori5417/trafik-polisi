@@ -61,6 +61,9 @@ cargo build --release --workspace
 sudo install -m 755 -o root -g root target/release/trafik-polisi /usr/local/bin/trafik-polisi
 sudo install -d -m 755 /etc/trafik-polisi
 sudo install -m 644 docs/config.ornek.toml /etc/trafik-polisi/config.toml
+sudo install -m 644 deploy/trafik-polisi.service /etc/systemd/system/trafik-polisi.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now trafik-polisi
 trafik-polisi kontrol
 ```
 
